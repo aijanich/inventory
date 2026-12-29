@@ -34,11 +34,34 @@ def get_effective_user(request):
     if not acting_user_id:
         return request.user
 
+    if acting_user_id == request.user.pk:
+        return request.user
+
+    cached = getattr(request, "_acting_user", None)
+    if cached is not None and cached.pk == acting_user_id:
+        return cached
+
     try:
-        return selectable_users().get(pk=acting_user_id)
+        request._acting_user = selectable_users().get(pk=acting_user_id)
+        return request._acting_user
     except get_user_model().DoesNotExist:
         request.session.pop(ACTING_USER_SESSION_KEY, None)
         return request.user
+
+
+def can_change_password(actor, target):
+    if not actor.is_authenticated:
+        return False
+    if actor.pk == target.pk:
+        return True
+    if not is_real_admin(actor):
+        return False
+    return actor.is_superuser or (
+        target.role == "client"
+        and not target.is_staff
+        and not target.is_superuser
+        and actor.has_perm("users.change_user")
+    )
 
 
 def is_effective_admin(request):
@@ -59,6 +82,7 @@ def acting_context(request):
     effective_user = get_effective_user(request)
     return {
         "effective_user": effective_user,
+        "can_change_password": can_change_password(request.user, effective_user),
         "effective_is_admin": is_admin_user(effective_user),
         "is_acting_user": (
             request.user.is_authenticated

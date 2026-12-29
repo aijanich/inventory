@@ -49,10 +49,18 @@ def admin_user_select(request):
         return render(
             request,
             "clients/select_user.html",
-            {"users": users, "error": "Iltimos, foydalanuvchini tanlang."},
+            {
+                "users": users,
+                "selected_user_id": request.user.pk,
+                "error": "Iltimos, foydalanuvchini tanlang.",
+            },
         )
 
-    return render(request, "clients/select_user.html", {"users": users})
+    return render(
+        request,
+        "clients/select_user.html",
+        {"users": users, "selected_user_id": request.user.pk},
+    )
 
 
 @login_required
@@ -71,6 +79,7 @@ def client_dashboard(request):
         return choice_redirect
 
     effective_user, is_admin = _effective_context(request)
+
     if not _has_dashboard_access(effective_user):
         return redirect("login")
 

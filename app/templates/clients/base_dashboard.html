@@ -296,6 +296,9 @@
                 {% if is_acting_user %}
                     <a class="btn small ghost" href="{% url 'admin_user_clear' %}">Foydalanuvchini almashtirish</a>
                 {% endif %}
+                {% if can_change_password %}
+                    <a class="btn small ghost" href="{% url 'change_password' %}">Parolni o'zgartirish</a>
+                {% endif %}
                 <a class="btn small" href="{% url 'logout' %}">Chiqish</a>
             </div>
                 <nav class="menu">
