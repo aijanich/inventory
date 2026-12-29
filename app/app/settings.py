@@ -47,7 +47,6 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'app',
     "users",
-    "clients",
     "transactions",
     'core',
     'products',

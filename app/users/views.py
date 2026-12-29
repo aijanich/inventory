@@ -6,10 +6,9 @@ from django.core.paginator import Paginator
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
-from clients.models import ClientProfile
 from app.acting import can_change_password, get_effective_user, is_effective_admin, redirect_admin_to_user_choice
 from .forms import ClientUserCreateForm, ClientUserUpdateForm
-from .models import User
+from .models import ClientProfile, User
 
 
 def _require_admin(request):

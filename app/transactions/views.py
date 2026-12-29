@@ -53,7 +53,7 @@ def create_payment(request):
     else:
         form = ClientPaymentForm()
 
-    return render(request, "clients/create_payment.html", {"form": form})
+    return render(request, "users/create_payment.html", {"form": form})
 
 @login_required
 def edit_transaction(request, pk):

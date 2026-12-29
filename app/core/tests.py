@@ -4,8 +4,8 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
 from app.acting import ACTING_USER_SESSION_KEY, acting_context, get_effective_user
-from clients.admin import ClientProfileAdmin
-from clients.models import ClientProfile
+from users.admin import ClientProfileAdmin
+from users.models import ClientProfile
 from products.models import Product
 from transactions.models import Payment, ProductTransaction
 from users.models import User

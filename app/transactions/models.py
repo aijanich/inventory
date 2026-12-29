@@ -2,7 +2,7 @@ from django.db import models
 
 class ProductTransaction(models.Model):
     client = models.ForeignKey(
-        "clients.ClientProfile",
+        "users.ClientProfile",
         on_delete=models.CASCADE,
         related_name="transactions"
     )
@@ -51,7 +51,7 @@ class ProductTransaction(models.Model):
 
 class Payment(models.Model):
     client = models.ForeignKey(
-        "clients.ClientProfile",
+        "users.ClientProfile",
         on_delete=models.CASCADE,
         related_name="payments"
     )

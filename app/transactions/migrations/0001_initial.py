@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('products', '0001_initial'),
-        ('clients', '0001_initial'),
+        ('users', '0003_clientprofile'),
     ]
 
     operations = [
@@ -22,7 +22,7 @@ class Migration(migrations.Migration):
                 ('quantity', models.DecimalField(decimal_places=2, max_digits=10)),
                 ('price', models.DecimalField(decimal_places=2, max_digits=15)),
                 ('total_amount', models.DecimalField(decimal_places=2, max_digits=15)),
-                ('client', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='transactions', to='clients.clientprofile')),
+                ('client', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='transactions', to='users.clientprofile')),
                 ('product', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='products.product')),
             ],
         ),
@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
                 ('date', models.DateField()),
                 ('amount', models.DecimalField(decimal_places=2, max_digits=15)),
                 ('note', models.TextField(blank=True, null=True)),
-                ('client', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='payments', to='clients.clientprofile')),
+                ('client', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='payments', to='users.clientprofile')),
             ],
         ),
     ]

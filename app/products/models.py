@@ -3,7 +3,7 @@ from django.db import models
 
 class Product(models.Model):
     client = models.ForeignKey(
-        "clients.ClientProfile",
+        "users.ClientProfile",
         on_delete=models.CASCADE,
         related_name="products",
         blank=True,
