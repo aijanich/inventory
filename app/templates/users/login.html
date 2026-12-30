@@ -13,11 +13,35 @@
             <h1>Kirish</h1>
             <p>Hisobingizga kirish uchun ma'lumotlarni kiriting.</p>
 
+            {% for message in messages %}
+                <div class="error" role="alert">{{ message }}</div>
+            {% endfor %}
             <form method="post">
                 {% csrf_token %}
                 {{ form.as_p }}
                 <button class="btn" type="submit">Kirish</button>
             </form>
+            {% if google_client_id %}
+                <div class="google-login">
+                    <form id="google-login-form" method="post" action="{% url 'google_login' %}" hidden>
+                        {% csrf_token %}
+                        <input type="hidden" name="credential">
+                    </form>
+                    <div id="g_id_onload" data-client_id="{{ google_client_id }}"
+                         data-nonce="{{ google_nonce }}" data-callback="submitGoogleLogin"
+                         data-auto_prompt="false"></div>
+                    <div class="g_id_signin" data-type="standard" data-size="large"
+                         data-theme="outline" data-text="signin_with"></div>
+                </div>
+                <script>
+                    function submitGoogleLogin(response) {
+                        const form = document.getElementById("google-login-form");
+                        form.elements.credential.value = response.credential;
+                        form.submit();
+                    }
+                </script>
+                <script src="https://accounts.google.com/gsi/client" async defer></script>
+            {% endif %}
             <div class="hint">Xavfsizlik uchun parolingizni boshqalarga bermang.</div>
         </div>
     </div>

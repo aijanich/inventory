@@ -15,6 +15,7 @@ services:
     environment:
       - SECRET_KEY=decsecretkey
       - DEBUG=1
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - DB_NAME=devdb
       - DB_USER=devuser
       - DB_PASS=password

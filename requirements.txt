@@ -5,3 +5,4 @@ Pillow
 # ReportLab 5 requires Python 3.10+, while the Docker image runs 3.9.
 reportlab==4.4.3
 XlsxWriter==3.2.5
+google-auth[requests]>=2.38,<3

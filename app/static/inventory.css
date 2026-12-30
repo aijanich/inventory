@@ -221,3 +221,12 @@ textarea { min-height: 100px; resize: vertical; }
 @media (max-width: 370px) {
     .filter form > div { grid-column: 1 / -1; }
 }
+
+.google-login {
+    display: grid;
+    justify-items: center;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+.auth .google-login form[hidden] { display: none; }
