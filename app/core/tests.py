@@ -1,9 +1,16 @@
+from io import BytesIO
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
 from django.contrib import admin
 from django.contrib.auth.models import Permission
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from app.acting import ACTING_USER_SESSION_KEY, acting_context, get_effective_user
+from colors.models import Color
+from orders.models import Order
 from users.admin import ClientProfileAdmin
 from users.models import ClientProfile
 from products.models import Product
@@ -33,6 +40,161 @@ class DashboardTests(TestCase):
             "new_password2": "New!Pass83",
             **extra,
         })
+
+    def test_order_client_filter(self):
+        other = ClientProfile.objects.create(user=self.other)
+        profile = ClientProfile.objects.create(user=self.member)
+        product = Product.objects.create(client=other, name="Atlas", code="A", price=10)
+        color = Color.objects.create(name="Oq", code="W")
+        Order.objects.bulk_create([
+            Order(user=self.member, product=product, color=color, count=1, sizes="XL")
+            for _ in range(21)
+        ])
+        Order.objects.create(user=self.other, product=product, color=color, count=2, sizes="XXL")
+        url = reverse("dashboard_orders")
+        self.client.force_login(self.root)
+        self.select(self.root)
+        response = self.client.get(url, {"client": profile.pk})
+        self.assertContains(response, f'value="{profile.pk}" selected>member')
+        self.assertEqual(response.context["page_obj"].paginator.count, 21)
+        self.assertNotContains(response, "XXL")
+        self.assertContains(response, f'client={profile.pk}&amp;page=2')
+        page = self.client.get(url, {"client": profile.pk, "page": 2})
+        self.assertContains(page, f'client={profile.pk}&amp;page=1')
+        self.assertContains(self.client.get(url, {"client": ""}), "XXL")
+
+        self.select(self.member)
+        response = self.client.get(url, {"client": other.pk})
+        self.assertNotContains(response, 'name="client"')
+        self.assertNotContains(response, "XXL")
+        self.assertContains(response, "Atlas")
+
+    def test_product_client_filter(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        other = ClientProfile.objects.create(user=self.other)
+        Product.objects.bulk_create([
+            Product(client=profile, name="Atlas", code=str(i), price=10)
+            for i in range(21)
+        ])
+        Product.objects.create(client=other, name="Silk", code="S", price=20)
+        url = reverse("dashboard_products")
+        self.client.force_login(self.root)
+        self.select(self.root)
+        response = self.client.get(url, {"client": profile.pk})
+        self.assertContains(response, f'value="{profile.pk}" selected>member')
+        self.assertNotContains(response, "Silk")
+        self.assertContains(response, f'client={profile.pk}&amp;page=2')
+        page = self.client.get(url, {"client": profile.pk, "page": 2})
+        self.assertContains(page, f'client={profile.pk}&amp;page=1')
+        self.assertEqual(page.context["page_obj"].paginator.count, 21)
+        self.assertContains(self.client.get(url, {"client": ""}), "Silk")
+
+        self.select(self.member)
+        response = self.client.get(url, {"client": other.pk})
+        self.assertNotContains(response, 'name="client"')
+        self.assertNotContains(response, "Silk")
+        self.assertContains(response, "Atlas")
+
+    def test_excel_table_and_totals(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        other = ClientProfile.objects.create(user=self.other)
+        self.client.force_login(self.member)
+        url = reverse("dashboard_transactions_export_xlsx")
+        with ZipFile(BytesIO(self.client.get(url).content)) as book:
+            self.assertIn(b"Ma'lumot topilmadi", book.read("xl/sharedStrings.xml"))
+            self.assertIn(b"Mijoz: member", book.read("xl/sharedStrings.xml"))
+            self.assertIn(b"Davr: Barcha sanalar", book.read("xl/sharedStrings.xml"))
+
+        product = Product.objects.create(name="=1+2", code="XL", price=10)
+        for client in (profile, other):
+            ProductTransaction.objects.create(client=client, product=product, quantity=2)
+            Payment.objects.create(client=client, amount=7, note=client.user.username)
+        response = self.client.get(url, {"client": other.pk})
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="transactions.xlsx"')
+        with ZipFile(BytesIO(response.content)) as book:
+            self.assertIsNone(book.testzip())
+            table = ElementTree.fromstring(book.read("xl/tables/table1.xml"))
+            self.assertEqual(table.get("ref"), "A4:G5")
+            sheet = ElementTree.fromstring(book.read("xl/worksheets/sheet1.xml"))
+            cells = {cell.get("r"): cell for cell in sheet.iterfind(".//{*}c")}
+            self.assertEqual(cells["C5"].get("t"), "s")
+            self.assertEqual(float(cells["G6"].findtext("{*}v")), 20)
+            self.assertEqual(float(cells["F2"].findtext("{*}v")), 7)
+            self.assertEqual(float(cells["G2"].findtext("{*}v")), 13)
+            self.assertEqual(cells["G2"].findtext("{*}f"), "E2-F2")
+            self.assertEqual(cells["F2"].findtext("{*}f"), "Tolovlar!D6")
+            self.assertIn("SUBTOTAL", cells["G6"].findtext("{*}f"))
+            self.assertNotIn(b">other<", book.read("xl/sharedStrings.xml"))
+            self.assertNotIn(b"Mijoz: other", book.read("xl/sharedStrings.xml"))
+
+    def test_report_headers_on_both_sheets(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        self.client.force_login(self.root)
+        self.select(self.root)
+        url = reverse("dashboard_transactions_export_xlsx")
+        today = timezone.localdate()
+        cases = [
+            ({"date_preset": "month"}, "Barcha mijozlar", f"{today.replace(day=1):%d.%m.%Y} – {today:%d.%m.%Y}"),
+            ({"client": profile.pk, "end_date": "2026-12-30"}, "member", "30.12.2026 gacha"),
+            ({"client": profile.pk, "date_preset": "today", "start_date": "2026-01-01",
+              "end_date": "2026-01-31"}, "member", "01.01.2026 – 31.01.2026"),
+        ]
+        for params, name, period in cases:
+            with self.subTest(params=params), ZipFile(BytesIO(self.client.get(url, params).content)) as book:
+                strings = ElementTree.fromstring(book.read("xl/sharedStrings.xml"))
+                for index in (1, 2):
+                    sheet = ElementTree.fromstring(book.read(f"xl/worksheets/sheet{index}.xml"))
+                    for cell, expected in (("A3", f"Mijoz: {name}"), ("C3", f"Davr: {period}")):
+                        ref = sheet.findtext(f".//{{*}}c[@r='{cell}']/{{*}}v")
+                        self.assertEqual(strings[int(ref)].findtext("{*}t"), expected)
+
+    def test_payment_only_exports_respect_date_and_client(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        other = ClientProfile.objects.create(user=self.other)
+        payment = Payment.objects.create(client=profile, amount=15, note="Bank")
+        old = Payment.objects.create(client=profile, amount=40, note="Excluded")
+        Payment.objects.filter(pk=old.pk).update(date="2001-01-01")
+        Payment.objects.create(client=other, amount=30, note="Private")
+        self.client.force_login(self.root)
+        self.select(self.root)
+        filters = {"client": profile.pk, "start_date": payment.date.isoformat()}
+        response = self.client.get(reverse("dashboard_transactions_export_xlsx"), filters)
+        with ZipFile(BytesIO(response.content)) as book:
+            strings = book.read("xl/sharedStrings.xml")
+            self.assertIn(b"Bank", strings)
+            self.assertNotIn(b"Excluded", strings)
+            self.assertNotIn(b"Private", strings)
+            sheet = ElementTree.fromstring(book.read("xl/worksheets/sheet1.xml"))
+            self.assertEqual(float(sheet.findtext(".//{*}c[@r='G2']/{*}v")), -15)
+        pdf = self.client.get(reverse("dashboard_transactions_export_pdf"), filters)
+        self.assertTrue(pdf.content.startswith(b"%PDF-"))
+
+    def test_transaction_pdf_download(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        product = Product.objects.create(name="Item", code="PDF", price=10)
+        ProductTransaction.objects.create(client=profile, product=product, quantity=2)
+        Payment.objects.create(client=profile, amount=5, note="Cash & card")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard_transactions_export_pdf"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="transactions.pdf"')
+        self.assertTrue(response.content.startswith(b"%PDF-"))
+        self.assertTrue(response.content.rstrip().endswith(b"%%EOF"))
+
+    def test_pdf_empty_and_multipage(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        self.client.force_login(self.member)
+        url = reverse("dashboard_transactions_export_pdf")
+        empty = self.client.get(url)
+        self.assertTrue(empty.content.startswith(b"%PDF-"))
+        product = Product.objects.create(name="Atlas & <silk> " * 12, code="LONG", price=10)
+        ProductTransaction.objects.bulk_create([
+            ProductTransaction(client=profile, product=product, quantity=2, price=10, total_amount=20)
+            for _ in range(25)
+        ])
+        report = self.client.get(url)
+        self.assertGreater(report.content.count(b"/Type /Page\n"), 1)
 
     def test_admin_without_profile(self):
         self.client.force_login(self.root)

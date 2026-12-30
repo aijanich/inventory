@@ -6,8 +6,14 @@
 {% block menu_orders_active %}active{% endblock %}
 
 {% block header_after_menu %}
-    <div style="margin-top: 14px;">
-        <a class="btn" href="{% url 'dashboard_order_create' %}">+ New order</a>
+    <div class="filter">
+        {% if clients %}
+            <form method="get">
+                {% include "users/_client_filter.html" %}
+                <noscript><button class="btn small" type="submit">Filtrlash</button></noscript>
+            </form>
+        {% endif %}
+        <a class="btn" href="{% url 'dashboard_order_create' %}">+ Yangi zaqaz</a>
     </div>
 {% endblock %}
 
@@ -57,7 +63,7 @@
             <div class="pagination">
                 <div>
                     {% if page_obj.has_previous %}
-                        <a class="btn ghost" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+                        <a class="btn ghost" href="?{% if selected_client_id %}client={{ selected_client_id }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Oldingi</a>
                     {% endif %}
                 </div>
                 <div class="page-info">
@@ -65,7 +71,7 @@
                 </div>
                 <div>
                     {% if page_obj.has_next %}
-                        <a class="btn ghost" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+                        <a class="btn ghost" href="?{% if selected_client_id %}client={{ selected_client_id }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Keyingi</a>
                     {% endif %}
                 </div>
             </div>

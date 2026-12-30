@@ -1,0 +1,22 @@
+{% extends "users/base_dashboard.html" %}
+
+{% block title %}Yangi rang{% endblock %}
+
+{% block page_title %}Yangi rang{% endblock %}
+{% block page_subtitle %}Rang ma'lumotlarini kiriting.{% endblock %}
+{% block menu_colors_active %}active{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <h2>Yangi rang</h2>
+        <p>Rang ma'lumotlarini kiriting.</p>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="actions">
+                <button class="btn" type="submit">Saqlash</button>
+                <a class="btn ghost" href="/dashboard/colors/">Orqaga</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

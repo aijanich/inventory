@@ -1,0 +1,22 @@
+{% extends "users/base_dashboard.html" %}
+
+{% block title %}Yangi to‘lov{% endblock %}
+
+{% block page_title %}Yangi to‘lov{% endblock %}
+{% block page_subtitle %}To‘lov ma'lumotlarini kiriting.{% endblock %}
+{% block menu_payments_active %}active{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <h2>Yangi to‘lov</h2>
+        <p>To‘lov ma'lumotlarini kiriting.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="actions">
+                <button class="btn" type="submit">Saqlash</button>
+                <a class="btn ghost" href="/dashboard/payments/">Orqaga</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

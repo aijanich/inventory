@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from app.acting import get_effective_user, is_effective_admin, redirect_admin_to_user_choice
+from users.filters import client_filter
 from .forms import OrderForm
 from .models import Order
 
@@ -23,12 +24,20 @@ def dashboard_orders(request):
         return choice_redirect
 
     orders = _orders_for_user(request)
+    clients, selected_client_id = client_filter(request) if is_effective_admin(request) else (None, None)
+    if selected_client_id:
+        orders = orders.filter(user__profile__pk=selected_client_id)
     paginator = Paginator(orders, 20)
     page_obj = paginator.get_page(request.GET.get("page"))
     return render(
         request,
         "orders/orders.html",
-        {"orders": page_obj.object_list, "page_obj": page_obj},
+        {
+            "orders": page_obj.object_list,
+            "page_obj": page_obj,
+            "clients": clients,
+            "selected_client_id": selected_client_id,
+        },
     )
 
 

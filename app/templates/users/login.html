@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kirish</title>
+    <link rel="stylesheet" href="{% static 'inventory.css' %}">
+</head>
+<body class="auth">
+    <div class="shell">
+        <div class="card">
+            <h1>Kirish</h1>
+            <p>Hisobingizga kirish uchun ma'lumotlarni kiriting.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn" type="submit">Kirish</button>
+            </form>
+            <div class="hint">Xavfsizlik uchun parolingizni boshqalarga bermang.</div>
+        </div>
+    </div>
+</body>
+</html>

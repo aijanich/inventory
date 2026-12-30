@@ -1,0 +1,22 @@
+{% extends "users/base_dashboard.html" %}
+
+{% block title %}Yangi mahsulot{% endblock %}
+
+{% block page_title %}Yangi mahsulot{% endblock %}
+{% block page_subtitle %}Mahsulot ma'lumotlarini kiriting.{% endblock %}
+{% block menu_products_active %}active{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <h2>Yangi mahsulot</h2>
+        <p>Mahsulot ma'lumotlarini kiriting.</p>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="actions">
+                <button class="btn" type="submit">Saqlash</button>
+                <a class="btn ghost" href="/dashboard/products/">Orqaga</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "users/base_dashboard.html" %}
+{% load humanize %}
+
+{% block title %}To‘lovlar{% endblock %}
+
+{% block page_title %}To‘lovlar{% endblock %}
+{% block page_subtitle %}Barcha to‘lovlar ro‘yxati.{% endblock %}
+{% block menu_payments_active %}active{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Ro‘yxat</h2>
+            <div class="panel-actions">
+                <span class="count">{{ page_obj.paginator.count|intcomma }} ta</span>
+                {% if effective_user.role == "client" %}
+                    <a class="btn small" href="/dashboard/payments/new/">+ Yangi</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if payments %}
+            <div class="table-wrap">
+                <table>
+                <thead>
+                    <tr>
+                        <th>Mijoz</th>
+                        <th>Sana</th>
+                        <th class="amount">Summasi</th>
+                        <th>Izoh</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                        <tr>
+                            <td>{{ p.client }}</td>
+                            <td>{{ p.date|date:"d.m.Y" }}</td>
+                            <td class="amount">{{ p.amount|floatformat:2|intcomma }}</td>
+                            <td>{{ p.note|default:"-" }}</td>
+                            <td class="action"><a href="{% url 'edit_payment' p.id %}">Tahrirlash</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">Hozircha to‘lovlar yo‘q.</p>
+        {% endif %}
+    </section>
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a class="btn ghost" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+            <div class="page-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</div>
+            {% if page_obj.has_next %}
+                <a class="btn ghost" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

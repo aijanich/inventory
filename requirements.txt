@@ -2,4 +2,6 @@ Django>=4.2,<5.0
 djangorestframework
 psycopg2-binary>=2.9.8,<3.0
 Pillow
-reportlab
+# ReportLab 5 requires Python 3.10+, while the Docker image runs 3.9.
+reportlab==4.4.3
+XlsxWriter==3.2.5

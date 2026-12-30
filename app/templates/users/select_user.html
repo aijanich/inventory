@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Foydalanuvchi tanlash</title>
+    <link rel="stylesheet" href="{% static 'inventory.css' %}">
+</head>
+<body class="auth">
+    <section class="card">
+        <h1>Foydalanuvchi tanlang</h1>
+        <p>Qaysi foydalanuvchi roli bilan ishlashni tanlang. Admin tanlansa, admin huquqlari bilan davom etadi.</p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <label for="user_id">Foydalanuvchi</label>
+            <select id="user_id" name="user_id" required>
+                <option value="">Tanlang</option>
+                {% for user in users %}
+                    <option value="{{ user.id }}" {% if user.id == selected_user_id %}selected{% endif %}>
+                        {{ user.username }} - {{ user.get_role_display }}
+                    </option>
+                {% endfor %}
+            </select>
+            <div class="actions">
+                <button class="btn" type="submit">Davom etish</button>
+                <a class="btn ghost" href="{% url 'logout' %}">Chiqish</a>
+            </div>
+        </form>
+    </section>
+</body>
+</html>

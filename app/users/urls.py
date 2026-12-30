@@ -11,8 +11,7 @@ from .dashboard import (
     dashboard_color_edit,
     admin_user_select,
     admin_user_clear,
-    export_transactions_csv,
-    export_transactions_pdf,
+    export_transactions,
 )
 
 from .views import change_password, dashboard_users, dashboard_user_create, dashboard_user_edit
@@ -29,8 +28,9 @@ urlpatterns = [
     path("dashboard/colors/<int:pk>/edit/", dashboard_color_edit, name="dashboard_color_edit"),
     path("dashboard/payments/", dashboard_payments, name="dashboard_payments"),
     path("dashboard/payments/new/", dashboard_payment_create, name="dashboard_payment_create"),
-    path("dashboard/transactions/export/csv/", export_transactions_csv, name="dashboard_transactions_export_csv"),
-    path("dashboard/transactions/export/pdf/", export_transactions_pdf, name="dashboard_transactions_export_pdf"),
+    path("dashboard/transactions/export/csv/", export_transactions, {"file_type": "csv"}, name="dashboard_transactions_export_csv"),
+    path("dashboard/transactions/export/xlsx/", export_transactions, {"file_type": "xlsx"}, name="dashboard_transactions_export_xlsx"),
+    path("dashboard/transactions/export/pdf/", export_transactions, {"file_type": "pdf"}, name="dashboard_transactions_export_pdf"),
     path("dashboard/change-password/", change_password, name="change_password"),
     path("dashboard/users/", dashboard_users, name="dashboard_users"),
     path("dashboard/users/new/", dashboard_user_create, name="dashboard_user_create"),

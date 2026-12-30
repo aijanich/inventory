@@ -1,0 +1,84 @@
+{% extends "users/base_dashboard.html" %}
+{% load humanize %}
+
+{% block title %}Ranglar{% endblock %}
+
+{% block page_title %}Ranglar{% endblock %}
+{% block menu_colors_active %}active{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Ro‘yxat</h2>
+            <div class="panel-actions">
+                <span class="count">{{ page_obj.paginator.count|intcomma }} ta</span>
+                {% if effective_is_admin %}
+                    <a class="btn small" href="/dashboard/colors/new/">+ Yangi</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if colors %}
+            <div class="table-wrap">
+                <table class="colors-table">
+                <thead>
+                    <tr>
+
+                        <th>Nomi</th>
+                        <th>Kod</th>
+                        <th>Izoh</th>
+                        <th>Rasm</th>
+                        {% if effective_is_admin %}
+                            <th></th>
+                        {% endif %}
+
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in colors %}
+                        <tr>
+
+                            <td>{{ c.name }}</td>
+                            <td>{{ c.code }}</td>
+                            <td>{{ c.comment|default:"-" }}</td>
+                            <td>
+                                {% if c.image %}
+                                    <a class="thumb-wrap" href="{{ c.image.url }}" target="_blank" rel="noopener"><img class="thumb" src="{{ c.image.url }}" alt="{{ c.name }}"></a>
+                                  {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            {% if effective_is_admin %}
+                                <td class="action">
+                                    <a href="/dashboard/colors/{{ c.id }}/edit/">Tahrirlash</a>
+                                </td>
+                            {% endif %}
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">Hozircha ranglar yo‘q.</p>
+        {% endif %}
+    </section>
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a class="btn ghost" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+            <div class="page-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</div>
+            {% if page_obj.has_next %}
+                <a class="btn ghost" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block page_scripts %}
+    {% include "users/_thumbnail_hover.html" %}
+{% endblock %}
