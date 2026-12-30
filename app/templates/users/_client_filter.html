@@ -1,0 +1,11 @@
+{% if clients %}
+    <div>
+        <label for="client">Foydalanuvchi</label>
+        <select id="client" name="client" onchange="this.form.submit()">
+            <option value="">Hammasi</option>
+            {% for client in clients %}
+                <option value="{{ client.pk }}"{% if selected_client_id == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.user.username }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endif %}
