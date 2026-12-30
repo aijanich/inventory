@@ -41,6 +41,46 @@ class DashboardTests(TestCase):
             **extra,
         })
 
+    def test_dashboard_product_and_color_thumbnails(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        product = Product.objects.create(name="Atlas", code="A", price=10, image="products/atlas.jpg")
+        color = Color.objects.create(name="Oq", code="W", image="colors/oq.jpg")
+        transaction = ProductTransaction.objects.create(client=profile, product=product, color=color, quantity=1)
+        self.client.force_login(self.root)
+        for user in (self.root, self.member):
+            with self.subTest(user=user.username):
+                self.select(user)
+                response = self.client.get(reverse("client_dashboard"))
+                for item in (product, color):
+                    self.assertContains(response, f'src="{item.image.url}"', count=1)
+                    self.assertContains(response, f'{item.name} rasmini kattalashtirish')
+                self.assertContains(response, 'id="image-viewer"', count=1)
+                self.assertContains(response, "thumbnail-hover.js", count=1)
+
+        transaction.color = None
+        transaction.save(update_fields=["color"])
+        response = self.client.get(reverse("client_dashboard"))
+        self.assertContains(response, "<span>-</span>")
+        self.assertContains(response, 'class="thumb-wrap"', count=1)
+
+    def test_order_product_and_color_thumbnails(self):
+        product = Product.objects.create(name="Atlas", code="A", price=10, image="products/atlas.jpg")
+        color = Color.objects.create(name="Oq", code="W", image="colors/oq.jpg")
+        Order.objects.create(user=self.member, product=product, color=color, count=1, sizes="XL")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard_orders"))
+        for item in (product, color):
+            self.assertContains(response, f'src="{item.image.url}"')
+            self.assertContains(response, f'{item.name} rasmini kattalashtirish')
+        self.assertContains(response, 'id="image-viewer"', count=1)
+        self.assertContains(response, "thumbnail-hover.js", count=1)
+
+        color.image = ""
+        color.save(update_fields=["image"])
+        response = self.client.get(reverse("dashboard_orders"))
+        self.assertContains(response, "<span>Oq</span>")
+        self.assertContains(response, 'class="thumb-wrap"', count=1)
+
     def test_order_client_filter(self):
         other = ClientProfile.objects.create(user=self.other)
         profile = ClientProfile.objects.create(user=self.member)

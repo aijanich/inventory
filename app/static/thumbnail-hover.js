@@ -1,4 +1,7 @@
 const preview = document.getElementById("thumbnail-hover");
+const viewer = document.getElementById("image-viewer");
+const fullImage = viewer.querySelector("img");
+const title = document.getElementById("photo-title");
 const hidePreview = () => { preview.hidden = true; };
 window.addEventListener("scroll", hidePreview, true);
 window.addEventListener("resize", hidePreview);
@@ -9,7 +12,7 @@ document.addEventListener("keydown", event => {
 document.querySelectorAll(".thumb-wrap").forEach(trigger => {
     const thumbnail = trigger.querySelector("img");
     trigger.addEventListener("pointerenter", event => {
-        if (event.pointerType !== "mouse" || document.querySelector("dialog[open]")) return;
+        if (event.pointerType !== "mouse" || viewer.open) return;
         const rect = trigger.getBoundingClientRect();
         const gap = 12;
         const width = document.documentElement.clientWidth;
@@ -25,5 +28,14 @@ document.querySelectorAll(".thumb-wrap").forEach(trigger => {
         preview.hidden = false;
     });
     trigger.addEventListener("pointerleave", hidePreview);
-    trigger.addEventListener("click", hidePreview);
+    trigger.addEventListener("click", () => {
+        hidePreview();
+        fullImage.src = thumbnail.src;
+        fullImage.alt = thumbnail.alt;
+        title.textContent = thumbnail.alt;
+        viewer.showModal();
+    });
+});
+viewer.addEventListener("click", event => {
+    if (event.target === viewer) viewer.close();
 });

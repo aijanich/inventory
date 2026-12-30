@@ -42,7 +42,7 @@
                             <td>{{ c.comment|default:"-" }}</td>
                             <td>
                                 {% if c.image %}
-                                    <a class="thumb-wrap" href="{{ c.image.url }}" target="_blank" rel="noopener"><img class="thumb" src="{{ c.image.url }}" alt="{{ c.name }}"></a>
+                                    {% include "users/_thumbnail.html" with item=c only %}
                                   {% else %}
                                     -
                                 {% endif %}

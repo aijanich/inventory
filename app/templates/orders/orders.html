@@ -40,8 +40,8 @@
                     {% for order in orders %}
                         <tr>
                             <td>{{ order.user.username }}</td>
-                            <td>{{ order.product.name }}</td>
-                            <td>{{ order.color.name }}</td>
+                            <td>{% include "users/_item_with_thumbnail.html" with item=order.product only %}</td>
+                            <td>{% include "users/_item_with_thumbnail.html" with item=order.color only %}</td>
                             <td>{{ order.count|intcomma }}</td>
                             <td>{{ order.sizes|linebreaksbr }}</td>
                             <td>
@@ -77,4 +77,8 @@
             </div>
         {% endif %}
     </section>
+{% endblock %}
+
+{% block page_scripts %}
+    {% include "users/_thumbnail_hover.html" %}
 {% endblock %}

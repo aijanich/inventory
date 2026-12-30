@@ -54,10 +54,7 @@
                             <td class="cell-right">{{ p.comment|default:"-" }}</td>
                             <td>
                                 {% if p.image %}
-                                    <button type="button" class="thumb-wrap product-zoom" aria-haspopup="dialog"
-                                            aria-label="{{ p.name }} rasmini kattalashtirish">
-                                        <img class="thumb" src="{{ p.image.url }}" alt="{{ p.name }}">
-                                    </button>
+                                    {% include "users/_thumbnail.html" with item=p only %}
                                 {% else %}
                                     -
                                 {% endif %}
@@ -76,17 +73,6 @@
             <p class="empty">Hozircha mahsulotlar yo‘q.</p>
         {% endif %}
     </section>
-    <dialog id="product-photo" aria-labelledby="photo-title">
-        <div class="photo-content">
-            <header>
-                <h2 id="photo-title"></h2>
-                <form method="dialog">
-                    <button class="btn ghost" aria-label="Yopish" autofocus>×</button>
-                </form>
-            </header>
-            <img alt="">
-        </div>
-    </dialog>
     {% if page_obj.paginator.num_pages > 1 %}
         <div class="pagination">
             {% if page_obj.has_previous %}
@@ -106,20 +92,4 @@
 
 {% block page_scripts %}
     {% include "users/_thumbnail_hover.html" %}
-    <script>
-        const photo = document.getElementById("product-photo");
-        const fullImage = photo.querySelector("img");
-        document.querySelectorAll(".product-zoom").forEach(button => {
-            const thumbnail = button.querySelector("img");
-            button.addEventListener("click", () => {
-                fullImage.src = thumbnail.src;
-                fullImage.alt = thumbnail.alt;
-                document.getElementById("photo-title").textContent = thumbnail.alt;
-                photo.showModal();
-            });
-        });
-        photo.addEventListener("click", event => {
-            if (event.target === photo) photo.close();
-        });
-    </script>
 {% endblock %}

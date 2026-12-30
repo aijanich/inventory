@@ -1,3 +1,14 @@
 {% load static %}
 <img id="thumbnail-hover" hidden alt="">
+<dialog id="image-viewer" aria-labelledby="photo-title">
+    <div class="photo-content">
+        <header>
+            <h2 id="photo-title"></h2>
+            <form method="dialog">
+                <button class="btn ghost" aria-label="Yopish" autofocus>×</button>
+            </form>
+        </header>
+        <img alt="">
+    </div>
+</dialog>
 <script type="module" src="{% static 'thumbnail-hover.js' %}"></script>

@@ -1,0 +1,6 @@
+<div class="item-with-thumbnail">
+    {% if item.image %}
+        {% include "users/_thumbnail.html" with item=item only %}
+    {% endif %}
+    <span>{{ item.name|default:"-" }}</span>
+</div>

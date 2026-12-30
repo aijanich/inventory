@@ -90,11 +90,11 @@
                                 {% for t in transactions %}
                                     <tr>
                                         <td>{{ t.date|date:"d.m.Y" }}</td>
-                                        <td>{{ t.product.name }}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product only %}</td>
                                     {% if effective_is_admin %}
                                         <td>{{ t.client }}</td>
                                     {% endif %}
-                                        <td>{{ t.color|default:"-" }}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.color only %}</td>
                                         <td class="amount">{{ t.quantity|floatformat:2|intcomma }}</td>
                                         <td class="amount">{{ t.price|floatformat:2|intcomma }}</td>
                                         <td class="amount">{{ t.total_amount|floatformat:2|intcomma }}</td>
@@ -228,11 +228,11 @@
                                 {% for t in transactions %}
                                     <tr>
                                         <td>{{ t.date|date:"d.m.Y" }}</td>
-                                        <td>{{ t.product.name }}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product only %}</td>
                                         {% if effective_is_admin %}
                                             <td>{{ t.client }}</td>
                                         {% endif %}
-                                        <td>{{ t.color|default:"-" }}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.color only %}</td>
                                         <td class="amount">{{ t.quantity|floatformat:2|intcomma }}</td>
                                         <td class="amount">{{ t.price|floatformat:2|intcomma }}</td>
                                         <td class="amount">{{ t.total_amount|floatformat:2|intcomma }}</td>
@@ -251,6 +251,7 @@
 {% endblock %}
 
 {% block page_scripts %}
+    {% include "users/_thumbnail_hover.html" %}
     <script>
         (function () {
             const preset = document.getElementById("date_preset");
