@@ -67,7 +67,36 @@ class TelegramTests(TestCase):
             Subscription.objects.create(chat_id=chat, user=user)
 
     @patch("notifications.bot.api")
+    def test_order_edits(self, api):
+        self.subscribe()
+        order = Order.objects.create(
+            user=self.user, product=Product.objects.create(name="Atlas", code="A", price=10),
+            color=Color.objects.create(name="Oq", code="W"), count=3, sizes="XL",
+        )
+        api.side_effect = lambda method, **data: {"message_id": data["chat_id"] + 10}
+        deliver()
+        api.reset_mock()
+        order.count = 5
+        order.save()
+        order.sizes = "XXL"
+        order.save()
+        deliver()
+        self.assertEqual(api.call_count, 2)
+        for call in api.call_args_list:
+            self.assertEqual(call.args, ("editMessageText",))
+            self.assertEqual(call.kwargs["message_id"], call.kwargs["chat_id"] + 10)
+            self.assertIn("Soni: 5", call.kwargs["text"])
+            self.assertIn("XXL", call.kwargs["text"])
+        Delivery.objects.update(message_id=None)
+        api.reset_mock()
+        order.save()
+        deliver()
+        self.assertEqual([c.args[0] for c in api.call_args_list], ["sendMessage"] * 2)
+        self.assertFalse(Delivery.objects.filter(message_id=None).exists())
+
+    @patch("notifications.bot.api")
     def test_events_and_scope(self, api):
+        api.return_value = {"message_id": 42}
         self.subscribe()
         product = Product.objects.create(name="Atlas", code="A", price=10)
         color = Color.objects.create(name="Oq", code="W")

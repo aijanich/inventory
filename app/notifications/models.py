@@ -21,6 +21,7 @@ class Delivery(models.Model):
     admin_only = models.BooleanField(default=False)
     due = models.DateTimeField(default=timezone.now, db_index=True, null=True)
     attempts = models.PositiveSmallIntegerField(default=0)
+    message_id = models.BigIntegerField(null=True)
     sent_at = models.DateTimeField(null=True)
 
     class Meta:

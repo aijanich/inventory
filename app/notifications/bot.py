@@ -25,6 +25,12 @@ def api(method, files=None, **data):
     except (requests.RequestException, ValueError):
         raise BotError("network") from None
     if not result.get("ok"):
+        if method == "editMessageText" and result.get("error_code") == 400:
+            reason = result.get("description", "").lower()
+            if "message is not modified" in reason:
+                return True
+            if "message to edit not found" in reason or "message can't be edited" in reason:
+                raise BotError("missing_message")
         raise BotError(result.get("error_code"))
     return result["result"]
 
@@ -79,6 +85,22 @@ def handle(message):
     reply("\n".join(rows) or "Hozircha ma’lumot yo‘q.")
 
 
+def send_delivery(item):
+    data = {"chat_id": item.subscription.chat_id, "text": item.text,
+            "link_preview_options": '{"is_disabled":true}'}
+    if item.message_id is not None:
+        try:
+            api("editMessageText", message_id=item.message_id, **data)
+            return
+        except BotError as exc:
+            if exc.args[0] != "missing_message":
+                raise
+    result = api("sendMessage", **data)
+    if item.event.startswith("orders.Order:"):
+        # Keep the ID even if another edit arrived during the HTTP request.
+        Delivery.objects.filter(pk=item.pk).update(message_id=result["message_id"])
+
+
 def deliver():
     for item in Delivery.objects.filter(due__lte=timezone.now()).select_related(
             "subscription__user").order_by("due")[:20]:
@@ -86,8 +108,9 @@ def deliver():
         if not sub.user.is_active or (item.admin_only and not is_admin_user(sub.user)):
             item.delete()
             continue
+        queued_at = item.due
         try:
-            api("sendMessage", chat_id=sub.chat_id, text=item.text, link_preview_options='{"is_disabled":true}')
+            send_delivery(item)
         except BotError as exc:
             if exc.args[0] == 403:
                 sub.delete()
@@ -98,7 +121,7 @@ def deliver():
             item.sent_at = timezone.now()
             item.due = None
             item.text = ""
-        Delivery.objects.filter(pk=item.pk).update(
+        Delivery.objects.filter(pk=item.pk, due=queued_at).update(
             due=item.due, sent_at=item.sent_at, attempts=item.attempts, text=item.text)
 
 
