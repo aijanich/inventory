@@ -18,6 +18,7 @@ class GoogleLoginTests(TestCase):
         page = self.client.get(reverse("login"))
         self.assertContains(page, "test.apps.googleusercontent.com")
         self.assertEqual(page["Cross-Origin-Opener-Policy"], "same-origin-allow-popups")
+        self.assertEqual(page["Referrer-Policy"], "strict-origin-when-cross-origin")
         claims = dict(email="member@gmail.com", email_verified=True, nonce=self.client.session[NONCE_KEY])
         claims.update(changes)
         with patch("google.oauth2.id_token.verify_oauth2_token", return_value=claims) as verify:

@@ -30,6 +30,8 @@ class InventoryLoginView(LoginView):
         response = super().render_to_response(context, **kwargs)
         if settings.GOOGLE_CLIENT_ID:
             response["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
+            # Google's button iframe checks the referring origin.
+            response["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
 
 
