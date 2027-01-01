@@ -22,6 +22,9 @@
                 {% if is_acting_user %}
                     <a class="btn small ghost" href="{% url 'admin_user_clear' %}">Foydalanuvchini almashtirish</a>
                 {% endif %}
+                {% if not is_acting_user %}
+                    <a class="btn small ghost" href="{% url 'telegram' %}">Telegram</a>
+                {% endif %}
                 {% if can_change_password %}
                     <a class="btn small ghost" href="{% url 'change_password' %}">Parolni o'zgartirish</a>
                 {% endif %}

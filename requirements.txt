@@ -6,3 +6,4 @@ Pillow
 reportlab==4.4.3
 XlsxWriter==3.2.5
 google-auth[requests]>=2.38,<3
+requests>=2.32,<3

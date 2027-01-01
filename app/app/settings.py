@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'colors.apps.ColorsConfig',
     "expenses",
     "orders",
+    "notifications.apps.NotificationsConfig",
     'rest_framework',
 ]
 

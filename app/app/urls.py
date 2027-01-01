@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.shortcuts import redirect
 from users.google_login import InventoryLoginView, google_login
+from notifications.views import telegram
 from .acting import admin_needs_user_choice
 
 
@@ -22,6 +23,7 @@ def home_redirect(request):
 
 urlpatterns = [
     path("", home_redirect),
+    path("dashboard/telegram/", telegram, name="telegram"),
     path("admin/", admin.site.urls),
     path("login/", InventoryLoginView.as_view(), name="login"),
     path("login/google/", google_login, name="google_login"),
