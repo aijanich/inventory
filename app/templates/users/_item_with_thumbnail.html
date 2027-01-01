@@ -1,5 +1,5 @@
 <div class="item-with-thumbnail">
-    {% if item.image %}
+    {% if item.image or reserve_image %}
         {% include "users/_thumbnail.html" with item=item only %}
     {% endif %}
     <span>{{ item.name|default:"-" }}</span>

@@ -108,6 +108,22 @@ class DashboardTests(TestCase):
         self.assertContains(response, "<span>Oq</span>")
         self.assertContains(response, 'class="thumb-wrap"', count=1)
 
+    def test_product_without_image_keeps_empty_cell(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        product = Product.objects.create(client=profile, name="Atlas", code="A", price=10)
+        color = Color.objects.create(name="Oq", code="W")
+        Order.objects.create(user=self.member, product=product, color=color, count=1, sizes="XL")
+        ProductTransaction.objects.create(client=profile, product=product, color=color, quantity=1)
+        self.client.force_login(self.root)
+        self.select(self.root)
+        for url in (reverse("dashboard_products"), reverse("dashboard_orders"),
+                    reverse("client_dashboard"), reverse("dashboard_product_edit", args=[product.pk])):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'class="empty-thumb"', count=1)
+                self.assertContains(response, "Atlas")
+                self.assertNotContains(response, "Atlas rasmini kattalashtirish")
+
     def test_order_client_filter(self):
         other = ClientProfile.objects.create(user=self.other)
         profile = ClientProfile.objects.create(user=self.member)

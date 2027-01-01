@@ -1,4 +1,8 @@
-<button type="button" class="thumb-wrap" aria-haspopup="dialog"
-        aria-label="{{ item.name }} rasmini kattalashtirish">
-    <img class="thumb" src="{{ item.image.url }}" alt="{{ item.name }}">
-</button>
+{% if item.image %}
+    <button type="button" class="thumb-wrap" aria-haspopup="dialog"
+            aria-label="{{ item.name }} rasmini kattalashtirish">
+        <img class="thumb" src="{{ item.image.url }}" alt="{{ item.name }}">
+    </button>
+{% else %}
+    <span class="empty-thumb" aria-hidden="true"></span>
+{% endif %}

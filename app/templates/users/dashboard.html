@@ -90,7 +90,7 @@
                                 {% for t in transactions %}
                                     <tr>
                                         <td>{{ t.date|date:"d.m.Y" }}</td>
-                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product only %}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product reserve_image=True only %}</td>
                                     {% if effective_is_admin %}
                                         <td>{{ t.client }}</td>
                                     {% endif %}
@@ -228,7 +228,7 @@
                                 {% for t in transactions %}
                                     <tr>
                                         <td>{{ t.date|date:"d.m.Y" }}</td>
-                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product only %}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product reserve_image=True only %}</td>
                                         {% if effective_is_admin %}
                                             <td>{{ t.client }}</td>
                                         {% endif %}

@@ -18,6 +18,8 @@
                     <img src="{{ product.image.url }}" alt="{{ product.name }}">
                     <div class="meta">Joriy rasm ko‘rinishi</div>
                 </div>
+            {% else %}
+                {% include "users/_thumbnail.html" with item=product only %}
             {% endif %}
             <div class="actions">
                 <button class="btn" type="submit">Saqlash</button>

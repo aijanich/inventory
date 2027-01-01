@@ -53,11 +53,7 @@
                             <td class="amount">{{ p.price|floatformat:2|intcomma }}</td>
                             <td class="cell-right">{{ p.comment|default:"-" }}</td>
                             <td>
-                                {% if p.image %}
-                                    {% include "users/_thumbnail.html" with item=p only %}
-                                {% else %}
-                                    -
-                                {% endif %}
+                                {% include "users/_thumbnail.html" with item=p only %}
                             </td>
                             {% if effective_is_admin %}
                                 <td class="amount">

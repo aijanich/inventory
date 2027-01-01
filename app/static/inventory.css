@@ -113,7 +113,8 @@ tbody tr:hover { background: #f7fbfa; }
 td a { font-weight: 600; }
 .amount, .cell-right { text-align: right; }
 .amount, .action { white-space: nowrap; }
-.thumb-wrap, .thumb { display: block; width: 48px; height: 48px; border-radius: 8px; }
+.empty-thumb { flex-shrink: 0; border: 1px solid var(--line); }
+.thumb-wrap, .thumb, .empty-thumb { display: block; width: 48px; height: 48px; border-radius: 8px; }
 .thumb { object-fit: cover; border: 1px solid var(--line); cursor: zoom-in; }
 .thumb:hover { border-color: var(--teal); }
 .item-with-thumbnail { display: flex; align-items: center; gap: 10px; }
