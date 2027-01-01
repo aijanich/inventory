@@ -67,6 +67,36 @@ class TelegramTests(TestCase):
             Subscription.objects.create(chat_id=chat, user=user)
 
     @patch("notifications.bot.api")
+    def test_payment_and_product_edit_notifications(self, api):
+        self.subscribe()
+        product = Product.objects.create(client=self.client_profile, name="Atlas", code="A", price=10)
+        payment = Payment.objects.create(client=self.client_profile, amount=5)
+        goods = ProductTransaction.objects.create(client=self.client_profile, product=product, quantity=2)
+        deliver()
+        api.reset_mock()
+        payment.amount = 7
+        payment.save()
+        payment.save()
+        goods.quantity = 3
+        goods.save()
+        product.price = 12
+        product.save()
+        deliver()
+        self.assertEqual(api.call_count, 6)
+        for chat in (100, 101):
+            texts = [c.kwargs["text"] for c in api.call_args_list if c.kwargs["chat_id"] == chat]
+            self.assertEqual(len(texts), 3)
+            self.assertTrue(any("To‘lov yangilandi" in t and "7.00" in t for t in texts))
+            self.assertTrue(any("Tovar yangilandi" in t and "Balans: 23.00" in t for t in texts))
+            self.assertTrue(any("Mahsulot yangilandi" in t and "12.00" in t for t in texts))
+        api.reset_mock()
+        product.client = None
+        product.save()
+        deliver()
+        api.assert_called_once()
+        self.assertEqual(api.call_args.kwargs["chat_id"], 101)
+
+    @patch("notifications.bot.api")
     def test_order_edits(self, api):
         self.subscribe()
         order = Order.objects.create(
