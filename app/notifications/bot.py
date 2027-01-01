@@ -75,7 +75,7 @@ def handle(message):
             rows = [f"{p.date:%d.%m} {p.client} • {money(p.amount)}" for p in payments[:5]]
     else:
         return reply("MSDN • msdn.uz\n/balans — balans\n/tovarlar — tovarlar\n/tolovlar — to‘lovlar"
-                     "\n/buyurtmalar — buyurtmalar\n/pdf — PDF hisobot\n/excel — Excel hisobot\n/stop — uzish")
+                     "\n/buyurtmalar — buyurtmalar\n/pdf — PDF hisobot\n/excel — Excel hisobot")
     reply("\n".join(rows) or "Hozircha ma’lumot yo‘q.")
 
 

@@ -32,7 +32,7 @@ def link(user, code):
     subscription = Subscription.objects.create(user=user, chat_id=pair.chat_id)
     pair.delete()
     Delivery.objects.create(subscription=subscription, event="linked",
-                            text=f"✅ {user.username} hisobi ulandi. /start — menyu, /stop — uzish.")
+                            text=f"✅ {user.username} hisobi ulandi. /start — menyu.")
 
 
 @login_required
