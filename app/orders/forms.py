@@ -11,7 +11,7 @@ class OrderForm(forms.ModelForm):
         model = Order
         fields = ("user", "product", "color", "count", "sizes")
         labels = {
-            "user": "Foydalanuvchi",
+            "user": "Mijoz",
             "product": "Tovar",
             "color": "Rangi",
             "count": "Soni",

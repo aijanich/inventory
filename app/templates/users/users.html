@@ -1,13 +1,13 @@
 {% extends "users/base_dashboard.html" %}
 
-{% block title %}Users{% endblock %}
-{% block page_title %}Foydalanuvchilar{% endblock %}
+{% block title %}Mijozlar{% endblock %}
+{% block page_title %}Mijozlar (xaridorlar){% endblock %}
 
 {% block menu_users_active %}active{% endblock %}
 
 {% block header_after_menu %}
     <div class="header-action">
-        <a class="btn" href="{% url 'dashboard_user_create' %}">+ Yangi foydalanuvchi</a>
+        <a class="btn" href="{% url 'dashboard_user_create' %}">+ Yangi mijoz</a>
     </div>
 {% endblock %}
 
@@ -45,7 +45,7 @@
                     {% empty %}
                         <tr>
                             <td colspan="5">
-                                <p class="empty">Hozircha foydalanuvchilar yo'q.</p>
+                                <p class="empty">Hozircha mijozlar yo‘q.</p>
                             </td>
                         </tr>
                     {% endfor %}
