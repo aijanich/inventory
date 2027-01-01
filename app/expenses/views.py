@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -48,6 +49,7 @@ def dashboard_expense_create(request):
             obj = form.save(commit=False)
             obj.created_by = get_effective_user(request)
             obj.save()
+            messages.success(request, "Xarajat muvaffaqiyatli saqlandi.")
             return redirect("dashboard_expenses")
     else:
         form = ExpenseForm()
@@ -66,6 +68,7 @@ def dashboard_expense_edit(request, pk: int):
         form = ExpenseForm(request.POST, instance=obj)
         if form.is_valid():
             form.save()
+            messages.success(request, "Xarajat muvaffaqiyatli saqlandi.")
             return redirect("dashboard_expenses")
     else:
         form = ExpenseForm(instance=obj)

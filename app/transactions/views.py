@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from .models import ProductTransaction, Payment
@@ -22,6 +23,7 @@ def create_transaction(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Tranzaksiya muvaffaqiyatli saqlandi.")
             return redirect("client_dashboard")
 
     else:
@@ -47,6 +49,7 @@ def create_payment(request):
             payment = form.save(commit=False)
             payment.client = effective_user.profile
             payment.save()
+            messages.success(request, "To‘lov muvaffaqiyatli saqlandi.")
 
             return redirect("client_dashboard")
 
@@ -75,6 +78,7 @@ def edit_transaction(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Tranzaksiya muvaffaqiyatli saqlandi.")
             return redirect("client_dashboard")
 
     else:
@@ -102,6 +106,7 @@ def edit_payment(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "To‘lov muvaffaqiyatli saqlandi.")
             return redirect("client_dashboard")
 
     else:

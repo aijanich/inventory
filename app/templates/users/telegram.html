@@ -7,9 +7,10 @@
     {% if subscription %}
         <p>Telegram ulangan. Xabarlarni to‘xtatish uchun hisobni uzing.</p>
         <a class="btn ghost" href="https://t.me/multisoft_bot" target="_blank" rel="noopener">Botni ochish</a>
-        <form method="post" class="actions">
+        <form data-save-once method="post" class="actions">
             {% csrf_token %}
-            <button class="btn" name="action" value="unlink">Telegramni uzish</button>
+            <input type="hidden" name="action" value="unlink">
+            <button class="btn" type="submit" data-busy="Uzilmoqda…">Telegramni uzish</button>
         </form>
     {% else %}
         <p>{% if effective_is_admin %}Barcha mijozlarning yangi tovarlari, to‘lovlari, buyurtmalari va har kuni 21:00 da umumiy hisobot{% else %}Yangi tovarlaringiz, to‘lovlaringiz va buyurtmalaringiz haqida xabar{% endif %} shaxsiy Telegram chattingizga yuboriladi.</p>
@@ -18,13 +19,13 @@
             <li>Faqat o‘z Telegram hisobingizga kelgan kodni kiriting. Kod 10 daqiqa amal qiladi.</li>
         </ol>
         {% if error %}<div role="alert" class="error">{{ error }}</div>{% endif %}
-        <form method="post">
+        <form data-save-once method="post">
             {% csrf_token %}
             <div>
                 <label for="code">Bir martalik kod</label>
                 <input id="code" name="code" required maxlength="16" autocomplete="one-time-code" spellcheck="false">
             </div>
-            <button class="btn">Telegramga ulanish</button>
+            <button class="btn" type="submit" data-busy="Ulanmoqda…">Telegramga ulanish</button>
         </form>
     {% endif %}
 </section>

@@ -15,7 +15,7 @@
             </div>
         {% endif %}
 
-        <form method="post">
+        <form data-save-once method="post">
             {% csrf_token %}
             <div class="form-grid">
                 <div>
@@ -46,7 +46,7 @@
             </div>
 
             <div class="actions">
-                <button class="btn" type="submit">Save</button>
+                <button class="btn" type="submit">Saqlash</button>
                 <a class="btn ghost" href="{% url 'dashboard_orders' %}">Cancel</a>
             </div>
         </form>

@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
@@ -50,6 +51,7 @@ def dashboard_user_create(request):
         form = ClientUserCreateForm(request.POST)
         if form.is_valid():
             form.save()
+            messages.success(request, "Foydalanuvchi muvaffaqiyatli saqlandi.")
             return redirect("dashboard_users")
     else:
         form = ClientUserCreateForm()
@@ -72,6 +74,7 @@ def dashboard_user_edit(request, pk: int):
         form = ClientUserUpdateForm(request.POST, instance=user, profile=profile)
         if form.is_valid():
             form.save()
+            messages.success(request, "Foydalanuvchi muvaffaqiyatli saqlandi.")
             return redirect("dashboard_users")
     else:
         form = ClientUserUpdateForm(instance=user, profile=profile)
@@ -102,6 +105,7 @@ def change_password(request):
         form = form_class(target_user, request.POST)
         if form.is_valid():
             form.save()
+            messages.success(request, "Parol muvaffaqiyatli saqlandi.")
             if not is_setting_other_user_password:
                 update_session_auth_hash(request, request.user)
             return redirect("client_dashboard")

@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -55,6 +56,7 @@ def dashboard_order_create(request):
             if not is_effective_admin(request):
                 order.user = effective_user
             order.save()
+            messages.success(request, "Buyurtma muvaffaqiyatli saqlandi.")
             return redirect("dashboard_orders")
     else:
         form = OrderForm(request_user=effective_user)
@@ -80,6 +82,7 @@ def dashboard_order_edit(request, pk):
             if not is_effective_admin(request):
                 updated.user = effective_user
             updated.save()
+            messages.success(request, "Buyurtma muvaffaqiyatli saqlandi.")
             return redirect("dashboard_orders")
     else:
         form = OrderForm(instance=order, request_user=effective_user)

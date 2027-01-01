@@ -11,7 +11,7 @@
     <section class="form-card">
         <h2>Tovarni tahrirlash</h2>
         <p>Ma'lumotlarni yangilang va saqlang.</p>
-        <form method="post">
+        <form data-save-once method="post">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="actions">

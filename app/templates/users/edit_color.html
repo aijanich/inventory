@@ -10,7 +10,7 @@
     <section class="form-card">
         <h2>Rangni tahrirlash</h2>
         <p>{{ color.name }} ma'lumotlarini yangilang va saqlang.</p>
-        <form method="post" enctype="multipart/form-data">
+        <form data-save-once method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {{ form.as_p }}
             {% if color.image %}

@@ -49,7 +49,7 @@ class DashboardTests(TestCase):
                 url = reverse(f"dashboard_{kind}_create")
                 listing = reverse(f"dashboard_{kind}s")
                 data = {"name": "Atlas", "code": "A12", "price": "1200"}
-                self.assertContains(self.client.get(url), "save-once.js")
+                self.assertContains(self.client.get(url), "save-once.js", count=1)
                 response = self.client.post(url, data, follow=True)
                 self.assertRedirects(response, listing)
                 self.assertContains(response, "«Atlas» (A12) muvaffaqiyatli saqlandi.", count=1)
@@ -58,6 +58,15 @@ class DashboardTests(TestCase):
                 self.assertContains(repeat, "allaqachon saqlangan")
                 self.assertNotContains(repeat, "muvaffaqiyatli saqlandi")
                 self.assertEqual(model.objects.filter(code="A12").count(), 1)
+
+                item = model.objects.get(code="A12")
+                edit = reverse(f"dashboard_{kind}_edit", args=[item.pk])
+                self.assertContains(self.client.get(edit), "data-save-once")
+                response = self.client.post(edit, dict(data, name="Atlas 2"), follow=True)
+                self.assertContains(response, "muvaffaqiyatli saqlandi.", count=1)
+                self.assertNotContains(self.client.get(listing), "muvaffaqiyatli saqlandi")
+                item.refresh_from_db()
+                self.assertEqual(item.name, "Atlas 2")
 
     def test_dashboard_product_and_color_thumbnails(self):
         profile = ClientProfile.objects.create(user=self.member)

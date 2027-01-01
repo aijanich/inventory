@@ -2,6 +2,7 @@ import hashlib
 import secrets
 from datetime import timedelta
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction, IntegrityError
@@ -47,6 +48,7 @@ def telegram(request):
         if request.POST.get("action") == "unlink":
             if subscription:
                 subscription.delete()
+                messages.success(request, "Telegram hisobi uzildi.")
             return redirect("telegram")
         if not subscription:
             try:
@@ -54,5 +56,6 @@ def telegram(request):
             except (Pairing.DoesNotExist, IntegrityError):
                 error = "Kod noto‘g‘ri yoki eskirgan. Botda /start buyrug‘ini qayta yuboring."
             else:
+                messages.success(request, "Telegram hisobi muvaffaqiyatli ulandi.")
                 return redirect("telegram")
     return render(request, "users/telegram.html", {"subscription": subscription, "error": error})

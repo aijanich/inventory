@@ -329,6 +329,7 @@ def dashboard_payment_create(request):
             payment = form.save(commit=False)
             payment.client = effective_user.profile
             payment.save()
+            messages.success(request, "To‘lov muvaffaqiyatli saqlandi.")
             return redirect("dashboard_payments")
 
     else:
@@ -358,6 +359,7 @@ def dashboard_product_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Mahsulot muvaffaqiyatli saqlandi.")
             return redirect("dashboard_products")
 
     else:
@@ -387,6 +389,7 @@ def dashboard_color_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Rang muvaffaqiyatli saqlandi.")
             return redirect("dashboard_colors")
 
     else:

@@ -10,7 +10,7 @@
     <section class="form-card">
         <h2>Yangi to‘lov</h2>
         <p>To‘lov ma'lumotlarini kiriting.</p>
-        <form method="post">
+        <form data-save-once method="post">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="actions">
