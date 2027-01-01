@@ -45,6 +45,9 @@
 
         </header>
 
+        {% for message in messages %}
+            <div class="notice {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
         {% block content %}{% endblock %}
     </div>
     <footer class="footer">

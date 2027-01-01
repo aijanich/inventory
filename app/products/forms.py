@@ -4,6 +4,9 @@ from .models import Product
 
 class ProductForm(forms.ModelForm):
     class Meta:
+        error_messages = {
+            "code": {"unique": "Bu kod bilan mahsulot allaqachon saqlangan. Ro‘yxatni tekshiring yoki boshqa kod kiriting."},
+        }
         model = Product
         fields = ("client", "name", "code", "price", "comment", "image")
 

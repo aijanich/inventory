@@ -41,6 +41,24 @@ class DashboardTests(TestCase):
             **extra,
         })
 
+    def test_catalog_create_success_and_repeat(self):
+        self.client.force_login(self.root)
+        self.select(self.root)
+        for kind, model in (("product", Product), ("color", Color)):
+            with self.subTest(kind=kind):
+                url = reverse(f"dashboard_{kind}_create")
+                listing = reverse(f"dashboard_{kind}s")
+                data = {"name": "Atlas", "code": "A12", "price": "1200"}
+                self.assertContains(self.client.get(url), "save-once.js")
+                response = self.client.post(url, data, follow=True)
+                self.assertRedirects(response, listing)
+                self.assertContains(response, "«Atlas» (A12) muvaffaqiyatli saqlandi.", count=1)
+                self.assertNotContains(self.client.get(listing), "muvaffaqiyatli saqlandi")
+                repeat = self.client.post(url, data)
+                self.assertContains(repeat, "allaqachon saqlangan")
+                self.assertNotContains(repeat, "muvaffaqiyatli saqlandi")
+                self.assertEqual(model.objects.filter(code="A12").count(), 1)
+
     def test_dashboard_product_and_color_thumbnails(self):
         profile = ClientProfile.objects.create(user=self.member)
         product = Product.objects.create(name="Atlas", code="A", price=10, image="products/atlas.jpg")

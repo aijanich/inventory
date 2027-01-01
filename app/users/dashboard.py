@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.core.exceptions import PermissionDenied
 from django.db.models import Sum
 from django.core.paginator import Paginator
@@ -241,9 +243,7 @@ def dashboard_colors(request):
     )
 
 
-@login_required
-def dashboard_product_create(request):
-
+def _create_catalog_item(request, form_class, template, list_view, label):
     choice_redirect = redirect_admin_to_user_choice(request)
     if choice_redirect:
         return choice_redirect
@@ -251,48 +251,37 @@ def dashboard_product_create(request):
     effective_user, is_admin = _effective_context(request)
     if not _has_dashboard_access(effective_user):
         return redirect("login")
-
     if not is_admin:
         raise PermissionDenied()
 
-    if request.method == "POST":
-        form = ProductForm(request.POST, request.FILES)
+    form = form_class(request.POST, request.FILES) if request.method == "POST" else form_class()
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                item = form.save()
+        except IntegrityError:
+            # Another request may have saved this code after form validation.
+            if not form_class.Meta.model.objects.filter(code=form.cleaned_data["code"]).exists():
+                raise
+            form.add_error("code", form.fields["code"].error_messages["unique"])
+        else:
+            messages.success(request, f"{label} «{item.name}» ({item.code}) muvaffaqiyatli saqlandi.")
+            return redirect(list_view)
+    return render(request, template, {"form": form})
 
-        if form.is_valid():
-            form.save()
-            return redirect("dashboard_products")
 
-    else:
-        form = ProductForm()
-
-    return render(request, "users/create_product.html", {"form": form})
+@login_required
+def dashboard_product_create(request):
+    return _create_catalog_item(
+        request, ProductForm, "users/create_product.html", "dashboard_products", "Mahsulot"
+    )
 
 
 @login_required
 def dashboard_color_create(request):
-
-    choice_redirect = redirect_admin_to_user_choice(request)
-    if choice_redirect:
-        return choice_redirect
-
-    effective_user, is_admin = _effective_context(request)
-    if not _has_dashboard_access(effective_user):
-        return redirect("login")
-
-    if not is_admin:
-        raise PermissionDenied()
-
-    if request.method == "POST":
-        form = ColorForm(request.POST, request.FILES)
-
-        if form.is_valid():
-            form.save()
-            return redirect("dashboard_colors")
-
-    else:
-        form = ColorForm()
-
-    return render(request, "users/create_color.html", {"form": form})
+    return _create_catalog_item(
+        request, ColorForm, "users/create_color.html", "dashboard_colors", "Rang"
+    )
 
 
 @login_required
