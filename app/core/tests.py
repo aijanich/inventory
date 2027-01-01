@@ -132,6 +132,26 @@ class DashboardTests(TestCase):
                     self.assertContains(response, name)
                     self.assertNotContains(response, f"{name} rasmini kattalashtirish")
 
+    def test_record_menus_and_client_scope(self):
+        profile = ClientProfile.objects.create(user=self.member)
+        other = ClientProfile.objects.create(user=self.other)
+        product = Product.objects.create(name="Atlas", code="A", price=10)
+        for client in (profile, other):
+            Payment.objects.create(client=client, amount=10)
+            ProductTransaction.objects.create(client=client, product=product, quantity=1)
+        self.client.force_login(self.root)
+        for name, label in (("payments", "To‘lovlar"), ("transactions", "Tovarlar")):
+            self.select(self.root)
+            url = reverse("dashboard_" + name)
+            self.assertContains(self.client.get(reverse("client_dashboard")), f'href="{url}">{label}</a>')
+            response = self.client.get(url, {"client": other.pk})
+            self.assertContains(response, f'class="menu-link active" href="{url}"')
+            self.assertEqual([r.client_id for r in response.context[name]], [other.pk])
+            self.select(self.member)
+            response = self.client.get(url, {"client": other.pk})
+            self.assertNotContains(response, 'name="client"')
+            self.assertEqual([r.client_id for r in response.context[name]], [profile.pk])
+
     def test_order_client_filter(self):
         other = ClientProfile.objects.create(user=self.other)
         profile = ClientProfile.objects.create(user=self.member)

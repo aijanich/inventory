@@ -46,6 +46,8 @@
                     <a class="menu-link {% block menu_products_active %}{% endblock %}" href="/dashboard/products/">Mahsulotlar</a>
                     <a class="menu-link {% block menu_colors_active %}{% endblock %}" href="/dashboard/colors/">Ranglar</a>
                     <a class="menu-link {% block menu_orders_active %}{% endblock %}" href="/dashboard/orders/">Orders</a>
+                    <a class="menu-link {% block menu_payments_active %}{% endblock %}" href="{% url 'dashboard_payments' %}">To‘lovlar</a>
+                    <a class="menu-link {% block menu_transactions_active %}{% endblock %}" href="{% url 'dashboard_transactions' %}">Tovarlar</a>
                     {% if effective_is_admin %}
                         <a class="menu-link {% block menu_users_active %}{% endblock %}" href="/dashboard/users/">Mijozlar</a>
                         <a class="menu-link {% block menu_expenses_active %}{% endblock %}" href="/dashboard/expenses/">Xarajatlar</a>

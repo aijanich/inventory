@@ -291,7 +291,15 @@ def dashboard_color_create(request):
 
 @login_required
 def dashboard_payments(request):
+    return _record_list(request, Payment.objects.all(), "payments")
 
+
+@login_required
+def dashboard_transactions(request):
+    return _record_list(request, ProductTransaction.objects.select_related("product", "color"), "transactions")
+
+
+def _record_list(request, records, name):
     choice_redirect = redirect_admin_to_user_choice(request)
     if choice_redirect:
         return choice_redirect
@@ -300,17 +308,17 @@ def dashboard_payments(request):
     if not _has_dashboard_access(effective_user):
         return redirect("login")
 
-    payments = Payment.objects.select_related("client", "client__user").order_by("-id")
+    clients, selected_client_id = client_filter(request) if is_admin else (None, None)
     if not is_admin:
-        payments = payments.filter(client__user=effective_user)
-    paginator = Paginator(payments, 20)
-    page_obj = paginator.get_page(request.GET.get("page"))
-
-    return render(
-        request,
-        "users/payments.html",
-        {"payments": page_obj.object_list, "page_obj": page_obj},
-    )
+        records = records.filter(client__user=effective_user)
+    elif selected_client_id:
+        records = records.filter(client_id=selected_client_id)
+    records = records.select_related("client__user").order_by("-id")
+    page = Paginator(records, 20).get_page(request.GET.get("page"))
+    return render(request, f"users/{name}.html", {
+        name: page.object_list, "page_obj": page,
+        "clients": clients, "selected_client_id": selected_client_id,
+    })
 
 
 @login_required

@@ -1,0 +1,17 @@
+{% if page_obj.paginator.num_pages > 1 %}
+    <div class="pagination">
+        <div>
+            {% if page_obj.has_previous %}
+                <a class="btn ghost" href="?{% if selected_client_id %}client={{ selected_client_id }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Oldingi</a>
+            {% endif %}
+        </div>
+        <div class="page-info">
+            Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </div>
+        <div>
+            {% if page_obj.has_next %}
+                <a class="btn ghost" href="?{% if selected_client_id %}client={{ selected_client_id }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Keyingi</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

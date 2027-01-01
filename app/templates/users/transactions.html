@@ -1,0 +1,40 @@
+{% extends "users/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Tovarlar{% endblock %}
+{% block page_title %}Tovarlar{% endblock %}
+{% block menu_transactions_active %}active{% endblock %}
+
+{% block header_after_menu %}
+    <div class="filter">
+        {% if clients %}
+            <form method="get">
+                {% include "users/_client_filter.html" %}
+                <noscript><button class="btn small" type="submit">Filtrlash</button></noscript>
+            </form>
+        {% endif %}
+        {% if effective_is_admin %}
+            <a class="btn" href="{% url 'create_transaction' %}{% if selected_client_id %}?client={{ selected_client_id }}{% endif %}">+ Yangi tovar</a>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Ro‘yxat</h2>
+            <span class="count">{{ page_obj.paginator.count|intcomma }} ta</span>
+        </div>
+        {% if transactions %}
+            <div class="table-wrap">
+                {% include "users/_transactions_table.html" %}
+            </div>
+        {% else %}
+            <p class="empty">Hozircha tovarlar yo‘q.</p>
+        {% endif %}
+        {% include "users/_pagination.html" %}
+    </section>
+{% endblock %}
+
+{% block page_scripts %}
+    {% include "users/_thumbnail_hover.html" %}
+{% endblock %}

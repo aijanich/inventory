@@ -71,38 +71,7 @@
                     </div>
                     {% if transactions %}
                         <div class="table-wrap">
-                            <table class="transactions-table">
-                            <thead>
-                                <tr>
-                                    <th>Sana</th>
-                                    <th>Tovar</th>
-                                    {% if effective_is_admin %}
-                                        <th>Mijoz</th>
-                                    {% endif %}
-                                    <th>Rang</th>
-                                    <th class="amount">Soni</th>
-                                    <th class="amount">Narxi</th>
-                                    <th class="amount">Summasi</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for t in transactions %}
-                                    <tr>
-                                        <td>{{ t.date|date:"d.m.Y" }}</td>
-                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product only %}</td>
-                                    {% if effective_is_admin %}
-                                        <td>{{ t.client }}</td>
-                                    {% endif %}
-                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.color only %}</td>
-                                        <td class="amount">{{ t.quantity|floatformat:2|intcomma }}</td>
-                                        <td class="amount">{{ t.price|floatformat:2|intcomma }}</td>
-                                        <td class="amount">{{ t.total_amount|floatformat:2|intcomma }}</td>
-                                        <td class="action"><a href="{% url 'edit_transaction' t.id %}">Tahrirlash</a></td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                            </table>
+                            {% include "users/_transactions_table.html" %}
                         </div>
                     {% else %}
                         <p class="empty">Hozircha tovarlar kiritilmagan.</p>
@@ -209,38 +178,7 @@
                     </div>
                     {% if transactions %}
                         <div class="table-wrap">
-                            <table class="transactions-table">
-                            <thead>
-                                <tr>
-                                    <th>Sana</th>
-                                    <th>Tovar</th>
-                                    {% if effective_is_admin %}
-                                        <th>Mijoz</th>
-                                    {% endif %}
-                                    <th>Rang</th>
-                                    <th class="amount">Soni</th>
-                                    <th class="amount">Narxi</th>
-                                    <th class="amount">Summasi</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for t in transactions %}
-                                    <tr>
-                                        <td>{{ t.date|date:"d.m.Y" }}</td>
-                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.product only %}</td>
-                                        {% if effective_is_admin %}
-                                            <td>{{ t.client }}</td>
-                                        {% endif %}
-                                        <td>{% include "users/_item_with_thumbnail.html" with item=t.color only %}</td>
-                                        <td class="amount">{{ t.quantity|floatformat:2|intcomma }}</td>
-                                        <td class="amount">{{ t.price|floatformat:2|intcomma }}</td>
-                                        <td class="amount">{{ t.total_amount|floatformat:2|intcomma }}</td>
-                                        <td class="action"><a href="{% url 'edit_transaction' t.id %}">Tahrirlash</a></td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                            </table>
+                            {% include "users/_transactions_table.html" %}
                         </div>
                     {% else %}
                         <p class="empty">Hozircha tovarlar kiritilmagan.</p>
