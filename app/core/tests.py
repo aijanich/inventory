@@ -88,6 +88,7 @@ class DashboardTests(TestCase):
         transaction.save(update_fields=["color"])
         response = self.client.get(reverse("client_dashboard"))
         self.assertContains(response, "<span>-</span>")
+        self.assertNotContains(response, 'class="empty-thumb"')
         self.assertContains(response, 'class="thumb-wrap"', count=1)
 
     def test_order_product_and_color_thumbnails(self):
@@ -108,7 +109,7 @@ class DashboardTests(TestCase):
         self.assertContains(response, "<span>Oq</span>")
         self.assertContains(response, 'class="thumb-wrap"', count=1)
 
-    def test_product_without_image_keeps_empty_cell(self):
+    def test_missing_product_and_color_images_keep_empty_cells(self):
         profile = ClientProfile.objects.create(user=self.member)
         product = Product.objects.create(client=profile, name="Atlas", code="A", price=10)
         color = Color.objects.create(name="Oq", code="W")
@@ -116,13 +117,20 @@ class DashboardTests(TestCase):
         ProductTransaction.objects.create(client=profile, product=product, color=color, quantity=1)
         self.client.force_login(self.root)
         self.select(self.root)
-        for url in (reverse("dashboard_products"), reverse("dashboard_orders"),
-                    reverse("client_dashboard"), reverse("dashboard_product_edit", args=[product.pk])):
+        for url, names in (
+            (reverse("dashboard_products"), ["Atlas"]),
+            (reverse("dashboard_product_edit", args=[product.pk]), ["Atlas"]),
+            (reverse("dashboard_colors"), ["Oq"]),
+            (reverse("dashboard_color_edit", args=[color.pk]), ["Oq"]),
+            (reverse("dashboard_orders"), ["Atlas", "Oq"]),
+            (reverse("client_dashboard"), ["Atlas", "Oq"]),
+        ):
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertContains(response, 'class="empty-thumb"', count=1)
-                self.assertContains(response, "Atlas")
-                self.assertNotContains(response, "Atlas rasmini kattalashtirish")
+                self.assertContains(response, 'class="empty-thumb"', count=len(names))
+                for name in names:
+                    self.assertContains(response, name)
+                    self.assertNotContains(response, f"{name} rasmini kattalashtirish")
 
     def test_order_client_filter(self):
         other = ClientProfile.objects.create(user=self.other)

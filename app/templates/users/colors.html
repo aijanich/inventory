@@ -41,11 +41,7 @@
                             <td>{{ c.code }}</td>
                             <td>{{ c.comment|default:"-" }}</td>
                             <td>
-                                {% if c.image %}
-                                    {% include "users/_thumbnail.html" with item=c only %}
-                                  {% else %}
-                                    -
-                                {% endif %}
+                                {% include "users/_thumbnail.html" with item=c only %}
                             </td>
                             {% if effective_is_admin %}
                                 <td class="action">
