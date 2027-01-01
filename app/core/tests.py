@@ -123,7 +123,7 @@ class DashboardTests(TestCase):
             (reverse("dashboard_colors"), ["Oq"]),
             (reverse("dashboard_color_edit", args=[color.pk]), ["Oq"]),
             (reverse("dashboard_orders"), ["Atlas", "Oq"]),
-            (reverse("client_dashboard"), ["Atlas", "Oq"]),
+            (reverse("client_dashboard"), ["Atlas", "Oq", "Atlas", "Oq"]),
         ):
             with self.subTest(url=url):
                 response = self.client.get(url)
@@ -147,6 +147,14 @@ class DashboardTests(TestCase):
         self.select(self.root)
         response = self.client.get(url, {"client": profile.pk})
         self.assertContains(response, f'value="{profile.pk}" selected>member')
+        dashboard = reverse("client_dashboard")
+        recent = self.client.get(dashboard, {"client": profile.pk, "date_preset": "today"})
+        self.assertContains(recent, "Oxirgi buyurtmalar")
+        self.assertContains(recent, f'{url}?client={profile.pk}"')
+        self.assertEqual(len(recent.context["orders"]), 10)
+        self.assertNotContains(recent, "XXL")
+        self.assertContains(self.client.get(dashboard), "XXL")
+        self.assertContains(self.client.get(dashboard, {"date_preset": "yesterday"}), "Buyurtmalar topilmadi")
         self.assertEqual(response.context["page_obj"].paginator.count, 21)
         self.assertNotContains(response, "XXL")
         self.assertContains(response, f'client={profile.pk}&amp;page=2')
@@ -155,6 +163,9 @@ class DashboardTests(TestCase):
         self.assertContains(self.client.get(url, {"client": ""}), "XXL")
 
         self.select(self.member)
+        recent = self.client.get(dashboard, {"client": other.pk})
+        self.assertNotContains(recent, "XXL")
+        self.assertEqual(len(recent.context["orders"]), 10)
         response = self.client.get(url, {"client": other.pk})
         self.assertNotContains(response, 'name="client"')
         self.assertNotContains(response, "XXL")

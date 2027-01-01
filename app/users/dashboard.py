@@ -15,6 +15,7 @@ from transactions.models import ProductTransaction, Payment
 from users.filters import client_filter
 from users.models import ClientProfile
 from transactions.forms import ClientPaymentForm
+from orders.models import Order
 from products.models import Product
 from colors.models import Color
 from products.forms import ProductForm
@@ -79,11 +80,11 @@ class ReportPeriod(NamedTuple):
     start: Optional[date]
     end: Optional[date]
 
-    def filter(self, queryset):
+    def filter(self, queryset, field="date"):
         if self.start:
-            queryset = queryset.filter(date__gte=self.start)
+            queryset = queryset.filter(**{f"{field}__gte": self.start})
         if self.end:
-            queryset = queryset.filter(date__lte=self.end)
+            queryset = queryset.filter(**{f"{field}__lte": self.end})
         return queryset
 
     @property
@@ -136,16 +137,19 @@ def client_dashboard(request):
     end_date_raw = request.GET.get("end_date", "")
 
     period = _report_period(request.GET)
+    orders = Order.objects.select_related("user", "product", "color")
 
     if is_admin:
         clients, selected_client_id = client_filter(request)
         transactions = ProductTransaction.objects.select_related("client", "product", "color").all()
         payments = Payment.objects.select_related("client", "client__user").all()
         if selected_client_id:
+            orders = orders.filter(user__profile__pk=selected_client_id)
             transactions = transactions.filter(client_id=selected_client_id)
             payments = payments.filter(client_id=selected_client_id)
     else:
         profile = effective_user.profile
+        orders = orders.filter(user=effective_user)
         transactions = ProductTransaction.objects.filter(client=profile).select_related("product", "color")
         payments = Payment.objects.filter(client=profile).select_related("client")
 
@@ -163,6 +167,7 @@ def client_dashboard(request):
     balance = total_products - total_payments
 
     context = {
+        "orders": period.filter(orders, "created_at__date").order_by("-id")[:10],
         "transactions": transactions.order_by("-id")[:10],
         "payments": payments.order_by("-id")[:10],
         "total_products": total_products,

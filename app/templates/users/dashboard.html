@@ -247,6 +247,49 @@
                     {% endif %}
                 </div>
             {% endif %}
+            <div class="panel" style="grid-column: 1 / -1">
+                <div class="panel-header">
+                    <h2>Oxirgi buyurtmalar</h2>
+                    <div class="panel-actions">
+                        <a href="{% url 'dashboard_orders' %}{% if selected_client_id %}?client={{ selected_client_id }}{% endif %}">Barcha buyurtmalar</a>
+                        <a class="btn small" href="{% url 'dashboard_order_create' %}">+ Yangi</a>
+                    </div>
+                </div>
+                {% if orders %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Buyurtma</th>
+                                    <th>Sana</th>
+                                    {% if effective_is_admin %}<th>Foydalanuvchi</th>{% endif %}
+                                    <th>Tovar</th>
+                                    <th>Rang</th>
+                                    <th>Soni</th>
+                                    <th>O‘lchamlar</th>
+                                    <th>Amal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    <tr>
+                                        <td>#{{ order.pk }}</td>
+                                        <td>{{ order.created_at|date:"d.m.Y" }}</td>
+                                        {% if effective_is_admin %}<td>{{ order.user.username }}</td>{% endif %}
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=order.product only %}</td>
+                                        <td>{% include "users/_item_with_thumbnail.html" with item=order.color only %}</td>
+                                        <td>{{ order.count|intcomma }}</td>
+                                        <td>{{ order.sizes|linebreaksbr }}</td>
+                                        <td><a href="{% url 'dashboard_order_edit' order.pk %}">Tahrirlash</a></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty">Buyurtmalar topilmadi.</p>
+                {% endif %}
+            </div>
         </section>
 {% endblock %}
 
